@@ -1,0 +1,491 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Calm International Travel-Tech Palette: Sage, Forest, Ivory & Subtle Sky */
+  --color-canvas: #F7F6F1;
+  --color-surface: #FFFFFF;
+  --color-surface-ivory: #FBF9F4;
+  --color-surface-subtle: #EDF2ED;
+  --color-surface-mint: #E2ECE4;
+  --color-border-hairline: #DFE5DD;
+  --color-border-strong: #C7D2C6;
+
+  --color-ink: #18261E;
+  --color-ink-muted: #44574C;
+  --color-ink-subtle: #687A70;
+
+  --color-accent: #1E3F32;
+  --color-accent-hover: #163026;
+  --color-accent-sage: #5E836D;
+  --color-accent-soft: #E9F1EB;
+  --color-sky: #5584A0;
+  --color-sky-soft: #EAF2F6;
+
+  --color-success: #1E6041;
+  --color-warning: #9A6324;
+  --color-danger: #9F3530;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #1E3F32;
+  }
+}
+
+/* Soft botanical card shadow utility */
+.tm-shadow {
+  box-shadow: 0 1px 2px rgba(24, 38, 30, 0.04), 0 8px 24px -12px rgba(24, 38, 30, 0.08);
+}
+
+.tm-shadow-hover {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease;
+}
+
+.tm-shadow-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(24, 38, 30, 0.06), 0 14px 32px -12px rgba(24, 38, 30, 0.12);
+}
+
+/* Living Sky airy translucent glass adaptation (sage-green, muted mint & warm ivory) */
+html[data-living-sky="light"] body,
+html[data-living-sky="dark"] body {
+  background: transparent;
+}
+
+/* Light sky: crisp warm ivory & soft sage-mint translucency so clouds, sun & mountains show right behind panels */
+html[data-living-sky="light"] .sky-shell .bg-white {
+  background-color: rgba(251, 249, 244, 0.68);
+  border-color: rgba(255, 255, 255, 0.56);
+}
+
+html[data-living-sky="light"] .sky-shell .bg-\[\#FBF9F4\],
+html[data-living-sky="light"] .sky-shell .bg-\[\#F7F6F1\] {
+  background-color: rgba(246, 247, 240, 0.60);
+  border-color: rgba(255, 255, 255, 0.48);
+}
+
+html[data-living-sky="light"] .sky-shell .bg-\[\#EDF2ED\] {
+  background-color: rgba(226, 238, 228, 0.62);
+}
+
+html[data-living-sky="light"] .sky-shell .bg-\[\#E2ECE4\] {
+  background-color: rgba(212, 230, 217, 0.68);
+}
+
+html[data-living-sky="light"] .sky-shell input,
+html[data-living-sky="light"] .sky-shell select,
+html[data-living-sky="light"] .sky-shell textarea {
+  background-color: rgba(255, 254, 250, 0.80);
+  border-color: rgba(30, 63, 50, 0.22);
+}
+
+html[data-living-sky="light"] .sky-shell .tm-shadow {
+  box-shadow: 0 2px 6px rgba(18, 36, 28, 0.06), 0 14px 36px -14px rgba(18, 36, 28, 0.14);
+}
+
+html[data-living-sky="light"] .sky-shell footer {
+  background-color: rgba(247, 249, 243, 0.56);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+/* Deep evening / twilight / night: refined translucent deep pine-sage glass revealing moon & stars behind */
+html[data-living-sky="dark"] .sky-shell .bg-white {
+  background-color: rgba(14, 28, 24, 0.62);
+  border-color: rgba(208, 228, 214, 0.18);
+  color: #F2F4EF;
+}
+
+html[data-living-sky="dark"] .sky-shell .bg-\[\#FBF9F4\],
+html[data-living-sky="dark"] .sky-shell .bg-\[\#F7F6F1\],
+html[data-living-sky="dark"] .sky-shell .bg-\[\#EDF2ED\],
+html[data-living-sky="dark"] .sky-shell .bg-\[\#E2ECE4\],
+html[data-living-sky="dark"] .sky-shell .bg-\[\#EAF2F6\] {
+  background-color: rgba(22, 40, 34, 0.56);
+}
+
+html[data-living-sky="dark"] .sky-shell .border-\[\#DFE5DD\],
+html[data-living-sky="dark"] .sky-shell .border-\[\#C7D2C6\],
+html[data-living-sky="dark"] .sky-shell .divide-\[\#EDF2ED\] > :not(:first-child),
+html[data-living-sky="dark"] .sky-shell .divide-\[\#DFE5DD\] > :not(:first-child) {
+  border-color: rgba(208, 228, 214, 0.18);
+}
+
+html[data-living-sky="dark"] .sky-shell .text-\[\#18261E\],
+html[data-living-sky="dark"] .sky-shell .text-\[\#24352B\] {
+  color: #F4F6F1;
+}
+
+html[data-living-sky="dark"] .sky-shell .text-\[\#44574C\] {
+  color: #D7E2DA;
+}
+
+html[data-living-sky="dark"] .sky-shell .text-\[\#687A70\],
+html[data-living-sky="dark"] .sky-shell .text-\[\#8A9A90\] {
+  color: #B0C3B7;
+}
+
+html[data-living-sky="dark"] .sky-shell input,
+html[data-living-sky="dark"] .sky-shell select,
+html[data-living-sky="dark"] .sky-shell textarea {
+  background-color: rgba(12, 24, 20, 0.72);
+  border-color: rgba(208, 228, 214, 0.26);
+  color: #F4F6F1;
+}
+
+html[data-living-sky="dark"] .sky-shell input::placeholder,
+html[data-living-sky="dark"] .sky-shell textarea::placeholder {
+  color: #A9BCB0;
+}
+
+html[data-living-sky="dark"] .sky-shell footer {
+  background-color: rgba(10, 20, 17, 0.54);
+  border-color: rgba(208, 228, 214, 0.14);
+}
+
+html[data-living-sky="dark"] .sky-shell .tm-shadow {
+  box-shadow: 0 2px 8px rgba(4, 10, 16, 0.24), 0 18px 40px -16px rgba(4, 10, 16, 0.36);
+}
+
+html[data-living-sky="dark"] .sky-shell .hover\:bg-\[\#FBF9F4\]:hover,
+html[data-living-sky="dark"] .sky-shell .hover\:bg-\[\#EDF2ED\]:hover {
+  background-color: rgba(44, 68, 58, 0.54);
+}
+
+html[data-living-sky="dark"] .sky-shell .hover\:bg-\[\#E2ECE4\]:hover {
+  background-color: rgba(56, 84, 72, 0.62);
+}
+
+html[data-living-sky="dark"] .sky-shell .bg-\[\#FAF0EF\] {
+  background-color: rgba(120, 46, 42, 0.36);
+  border-color: rgba(229, 198, 195, 0.30);
+}
+
+html[data-living-sky="dark"] .sky-shell .bg-\[\#FBF5E8\] {
+  background-color: rgba(112, 76, 24, 0.40);
+  border-color: rgba(232, 213, 181, 0.32);
+}
+
+html[data-living-sky="dark"] .sky-shell .text-\[\#9F3530\],
+html[data-living-sky="dark"] .sky-shell .text-\[\#6E2A26\] {
+  color: #F2C0BD;
+}
+
+html[data-living-sky="dark"] .sky-shell .text-\[\#9A6324\],
+html[data-living-sky="dark"] .sky-shell .text-\[\#6E4618\] {
+  color: #F0CFA0;
+}
+
+html[data-living-sky="dark"] .sky-shell .text-\[\#1E6041\] {
+  color: #9BD4B4;
+}
+
+html[data-living-sky="dark"] .sky-shell .text-\[\#1E3F32\],
+html[data-living-sky="dark"] .sky-shell .text-\[\#5E836D\] {
+  color: #B4DCC4;
+}
+
+html[data-living-sky="dark"] .sky-shell .text-\[\#5584A0\] {
+  color: #A8D1EA;
+}
+
+/* Dark mode subtle forest primary button contrast */
+html[data-living-sky="dark"] .sky-shell .bg-\[\#1E3F32\] {
+  background-color: #2B5947;
+}
+
+html[data-living-sky="dark"] .sky-shell .hover\:bg-\[\#163026\]:hover {
+  background-color: #366E58;
+}
+
+/* Subtle atmospheric contrast text helper for text sitting directly over open sky */
+.sky-hero-scrim-light {
+  text-shadow: 0 1px 18px rgba(251, 249, 244, 0.72), 0 1px 2px rgba(251, 249, 244, 0.85);
+}
+
+.sky-hero-scrim-dark {
+  text-shadow: 0 2px 22px rgba(4, 10, 22, 0.78), 0 1px 3px rgba(4, 10, 22, 0.65);
+}
+
+/* Keep Leaflet map controls & popups crisp in dark sky mode */
+html[data-living-sky="dark"] .leaflet-popup-content-wrapper {
+  background: #FBF9F4;
+  color: #18261E;
+}
+
+/* Aesthetic Pastel & Auto Time-of-Day Theme Overrides */
+html[data-tm-theme-mode="pastel"] body,
+html[data-tm-theme-mode="auto-pastel"] body {
+  background: transparent;
+  color: var(--tm-ink);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell header,
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell header {
+  background-color: var(--tm-header-bg);
+  border-color: var(--tm-header-border);
+  backdrop-filter: blur(12px);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .bg-white,
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .bg-white {
+  background-color: var(--tm-card);
+  border-color: var(--tm-card-border);
+  color: var(--tm-ink);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .bg-\[\#FBF9F4\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .bg-\[\#F7F6F1\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .bg-\[\#FBF9F4\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .bg-\[\#F7F6F1\] {
+  background-color: var(--tm-card-subtle);
+  border-color: var(--tm-card-border);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .bg-\[\#EDF2ED\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .bg-\[\#E2ECE4\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .bg-\[\#EAF2F6\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .bg-\[\#EDF2ED\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .bg-\[\#E2ECE4\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .bg-\[\#EAF2F6\] {
+  background-color: var(--tm-card-muted);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .bg-\[\#E9F1EB\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .bg-\[\#D8EEE5\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .bg-\[\#E9F1EB\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .bg-\[\#D8EEE5\] {
+  background-color: var(--tm-accent-soft);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .border-\[\#DFE5DD\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .border-\[\#C7D2C6\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .divide-\[\#EDF2ED\] > :not(:first-child),
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .divide-\[\#DFE5DD\] > :not(:first-child),
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .border-\[\#DFE5DD\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .border-\[\#C7D2C6\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .divide-\[\#EDF2ED\] > :not(:first-child),
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .divide-\[\#DFE5DD\] > :not(:first-child) {
+  border-color: var(--tm-card-border);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .text-\[\#18261E\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .text-\[\#132119\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .text-\[\#24352B\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .text-\[\#18261E\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .text-\[\#132119\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .text-\[\#24352B\] {
+  color: var(--tm-ink);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .text-\[\#44574C\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .text-\[\#2D4035\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .text-\[\#24362B\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .text-\[\#44574C\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .text-\[\#2D4035\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .text-\[\#24362B\] {
+  color: var(--tm-ink-muted);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .text-\[\#687A70\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .text-\[\#8A9A90\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .text-\[\#687A70\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .text-\[\#8A9A90\] {
+  color: var(--tm-ink-subtle);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .text-\[\#1E3F32\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .text-\[\#315C3B\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .text-\[\#5E836D\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .text-\[\#1E3F32\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .text-\[\#315C3B\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .text-\[\#5E836D\] {
+  color: var(--tm-accent-text);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .bg-\[\#1E3F32\],
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .bg-\[\#315C3B\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .bg-\[\#1E3F32\],
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .bg-\[\#315C3B\] {
+  background-color: var(--tm-btn);
+  color: var(--tm-btn-text);
+  border-color: var(--tm-btn);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell .hover\:bg-\[\#163026\]:hover,
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell .hover\:bg-\[\#163026\]:hover {
+  background-color: var(--tm-btn-hover);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell input,
+html[data-tm-theme-mode="pastel"] .tm-theme-shell select,
+html[data-tm-theme-mode="pastel"] .tm-theme-shell textarea,
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell input,
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell select,
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell textarea {
+  background-color: var(--tm-input-bg);
+  border-color: var(--tm-input-border);
+  color: var(--tm-ink);
+}
+
+html[data-tm-theme-mode="pastel"] .tm-theme-shell footer,
+html[data-tm-theme-mode="auto-pastel"] .tm-theme-shell footer {
+  background-color: var(--tm-footer-bg);
+  border-color: var(--tm-card-border);
+  color: var(--tm-ink-muted);
+}
+
+html[data-tm-theme-mode="auto-pastel"][data-tm-theme-dark="true"] .tm-theme-shell .bg-\[\#FAF0EF\] {
+  background-color: rgba(140, 54, 52, 0.36);
+  border-color: rgba(235, 196, 194, 0.30);
+}
+
+html[data-tm-theme-mode="auto-pastel"][data-tm-theme-dark="true"] .tm-theme-shell .bg-\[\#FBF5E8\] {
+  background-color: rgba(128, 88, 28, 0.38);
+  border-color: rgba(236, 214, 178, 0.30);
+}
+
+html[data-tm-theme-mode="auto-pastel"][data-tm-theme-dark="true"] .tm-theme-shell .text-\[\#9F3530\],
+html[data-tm-theme-mode="auto-pastel"][data-tm-theme-dark="true"] .tm-theme-shell .text-\[\#6E2A26\] {
+  color: #F4C4C0;
+}
+
+html[data-tm-theme-mode="auto-pastel"][data-tm-theme-dark="true"] .tm-theme-shell .text-\[\#9A6324\],
+html[data-tm-theme-mode="auto-pastel"][data-tm-theme-dark="true"] .tm-theme-shell .text-\[\#6E4618\] {
+  color: #F3D2A2;
+}
+
+html[data-tm-theme-mode="auto-pastel"][data-tm-theme-dark="true"] .tm-theme-shell .text-\[\#1E6041\] {
+  color: #A4DFC1;
+}
+
+html[data-tm-theme-mode="auto-pastel"][data-tm-theme-dark="true"] .leaflet-popup-content-wrapper {
+  background: #FBF9F4;
+  color: #18261E;
+}
+
+/* Soft decorative animations */
+@keyframes tmFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tmFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes tmDriftRight {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(26px, -6px, 0);
+  }
+}
+
+@keyframes tmDriftLeft {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-24px, 6px, 0);
+  }
+}
+
+@keyframes tmTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.2);
+  }
+}
+
+.tm-fade-in {
+  animation: tmFadeIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tm-float-slow {
+  animation: tmFloatSlow 12s ease-in-out infinite;
+}
+
+.tm-float-slow-reverse {
+  animation: tmFloatSlow 15s ease-in-out infinite reverse;
+}
+
+.tm-drift-right {
+  animation: tmDriftRight 20s ease-in-out infinite;
+}
+
+.tm-drift-left {
+  animation: tmDriftLeft 24s ease-in-out infinite;
+}
+
+.tm-twinkle {
+  animation: tmTwinkle 4s ease-in-out infinite;
+}
+
+/* Smooth transitions respecting reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print optimization for exporting a travel plan */
+@media print {
+  header, nav, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #18261E !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+}
