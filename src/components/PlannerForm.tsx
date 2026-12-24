@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useLivingSky } from '../contexts/LivingSkyContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { DestinationPhotoGallery } from './DestinationPhotoGallery';
 import type { TravelFormInput, TravelMode } from '../types/travel';
 
 interface PlannerFormProps {
@@ -1002,6 +1003,14 @@ export const PlannerForm: React.FC<PlannerFormProps> = ({
               )}
             </div>
           </div>
+
+          <DestinationPhotoGallery
+            variant="compact"
+            destinationName={(form.destination || form.city || form.state || form.country || '').trim()}
+            locationContext={[form.state, form.country].filter(Boolean).join(', ')}
+            limit={4}
+            debounceMs={450}
+          />
         </div>
 
         {/* Structured input grid */}

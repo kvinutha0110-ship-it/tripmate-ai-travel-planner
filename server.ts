@@ -23,6 +23,7 @@ import {
   fetchVerifiedPlaceDetails,
   runAiWorldExplorerSearch,
 } from './server/explorer.ts';
+import { fetchDestinationPhotos } from './server/photos.ts';
 import type {
   ExplorerCategoryId,
   ExplorerRouteMode,
@@ -453,6 +454,44 @@ async function startServer() {
     }
   });
 
+  app.get('/api/photos/destination', async (req: Request, res: Response) => {
+    const query = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 140) : '';
+    const context =
+      typeof req.query.context === 'string' ? req.query.context.trim().slice(0, 120) : '';
+    const rawHints = typeof req.query.hints === 'string' ? req.query.hints : '';
+    const hints = rawHints
+      .split(',')
+      .map((h) => h.trim().slice(0, 80))
+      .filter(Boolean)
+      .slice(0, 3);
+    const limitNum = Number(req.query.limit);
+    const limit = Number.isFinite(limitNum) ? Math.min(12, Math.max(1, Math.round(limitNum))) : 8;
+
+    if (!query) {
+      res.status(400).json({ error: 'Query parameter "q" is required.' });
+      return;
+    }
+
+    try {
+      const result = await fetchDestinationPhotos({
+        query,
+        context: context || undefined,
+        hints,
+        limit,
+      });
+      res.json(result);
+    } catch (err) {
+      console.error('Destination photography error:', err);
+      res.json({
+        query,
+        matchedPlaceTitle: query,
+        photos: [],
+        providersUsed: [],
+        cached: false,
+      });
+    }
+  });
+
   app.post('/api/explorer/ai-search', async (req: Request, res: Response) => {
     const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
     const query = typeof body.query === 'string' ? body.query.trim().slice(0, 500) : '';
@@ -587,6 +626,19 @@ async function startServer() {
       }
     }
   );
+
+  const maplibreWorkerFile = path.resolve(
+    __dirname,
+    'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs'
+  );
+  app.get('/maplibre-gl-worker.mjs', (_req: Request, res: Response) => {
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader(
+      'Cache-Control',
+      isProduction ? 'public, max-age=31536000, immutable' : 'no-cache'
+    );
+    res.sendFile(maplibreWorkerFile);
+  });
 
   const httpServer = http.createServer(app);
 

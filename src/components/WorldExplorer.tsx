@@ -15,6 +15,7 @@ import {
   Layers,
   Loader2,
   MapPin,
+  Maximize2,
   Minus,
   Mountain,
   Navigation,
@@ -33,6 +34,7 @@ import {
   X,
 } from 'lucide-react';
 import { useLivingSky } from '../contexts/LivingSkyContext';
+import { DestinationPhotoGallery, PhotoLightboxModal } from './DestinationPhotoGallery';
 import { Panorama360Modal } from './Panorama360Modal';
 import {
   CATEGORY_MAP,
@@ -329,7 +331,7 @@ function addOverlaySourcesAndLayers(map: maplibregl.Map) {
       layout: {
         'text-field': ['get', 'point_count_abbreviated'],
         'text-size': 12,
-        'text-font': ['Noto Sans Bold', 'Open Sans Bold', 'Arial Unicode MS Bold'],
+        'text-font': ['Noto Sans Bold'],
       },
       paint: {
         'text-color': '#F8FAF1',
@@ -429,8 +431,9 @@ export const WorldExplorer: React.FC<WorldExplorerProps> = ({ initialFocus, onAd
   // Saved places & routes
   const [savedState, setSavedState] = useState<SavedExplorerState>(() => loadSavedState());
 
-  // 360° panorama viewer modal
+  // 360° panorama viewer modal & photo lightbox
   const [panoramaPlace, setPanoramaPlace] = useState<ExplorerPlace | null>(null);
+  const [placeLightboxOpen, setPlaceLightboxOpen] = useState(false);
 
   // Current map center tracker
   const lastSearchCenterRef = useRef<{ lat: number; lng: number; label: string } | null>(null);
@@ -727,7 +730,34 @@ export const WorldExplorer: React.FC<WorldExplorerProps> = ({ initialFocus, onAd
       maxZoom: 19,
       pitchWithRotate: true,
       dragRotate: true,
+      localIdeographFontFamily: "'Noto Sans', sans-serif",
       attributionControl: { compact: true },
+      transformRequest: (url, resourceType) => {
+        if (
+          resourceType === 'Glyphs' &&
+          url.startsWith('https://tiles.openfreemap.org/fonts/')
+        ) {
+          const match = url.match(
+            /^https:\/\/tiles\.openfreemap\.org\/fonts\/([^/]+)\/([^/?#]+\.pbf)/
+          );
+          if (match) {
+            const rawFontStack = decodeURIComponent(match[1]);
+            const rangePart = match[2];
+            if (rawFontStack.includes(',') || !/^Noto Sans (Regular|Bold|Italic)$/.test(rawFontStack)) {
+              const lower = rawFontStack.toLowerCase();
+              const normalizedFont = lower.includes('bold')
+                ? 'Noto Sans Bold'
+                : lower.includes('italic')
+                  ? 'Noto Sans Italic'
+                  : 'Noto Sans Regular';
+              return {
+                url: `https://tiles.openfreemap.org/fonts/${encodeURIComponent(normalizedFont)}/${rangePart}`,
+              };
+            }
+          }
+        }
+        return { url };
+      },
     });
 
     map.on('load', () => {
@@ -1528,14 +1558,27 @@ export const WorldExplorer: React.FC<WorldExplorerProps> = ({ initialFocus, onAd
           {/* Selected Place Preview Card / Detail Drawer */}
           {selectedPlace && (
             <div className="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-[370px] max-h-[62%] overflow-y-auto z-30 rounded-2xl bg-[#F8FAF1]/97 border border-[#C6D6BF] shadow-2xl text-[#18261E]">
-              <div className="relative h-36 bg-[#E2ECE4] overflow-hidden rounded-t-2xl">
+              <div className="relative h-36 bg-[#E2ECE4] overflow-hidden rounded-t-2xl group">
                 {selectedPlace.photoUrl ? (
-                  <img
-                    src={selectedPlace.photoUrl}
-                    alt={selectedPlace.name}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
+                  <>
+                    <img
+                      src={selectedPlace.photoUrl}
+                      alt={selectedPlace.name}
+                      referrerPolicy="no-referrer"
+                      onClick={() => setPlaceLightboxOpen(true)}
+                      className="w-full h-full object-cover cursor-pointer transition-transform duration-300 group-hover:scale-[1.03]"
+                      loading="lazy"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPlaceLightboxOpen(true)}
+                      className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#18261E]/78 hover:bg-[#18261E] text-[#F8FAF1] text-[10px] font-medium cursor-pointer"
+                      aria-label="View larger photograph"
+                    >
+                      <Maximize2 className="w-3 h-3" />
+                      <span>Enlarge</span>
+                    </button>
+                  </>
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-[#556B5B] px-4 text-center">
                     {loadingDetailsFor === selectedPlace.id ? (
@@ -1803,6 +1846,15 @@ export const WorldExplorer: React.FC<WorldExplorerProps> = ({ initialFocus, onAd
                   placeholder="Filter loaded places by name..."
                   className="w-full px-3 py-2 rounded-xl bg-[#F8FAF1] text-[#18261E] border border-[#C6D6BF] text-xs focus:outline-none focus:ring-2 focus:ring-[#78966B]"
                 />
+                {selectedDestination?.name && (
+                  <DestinationPhotoGallery
+                    destinationName={selectedDestination.name}
+                    locationContext={selectedDestination.label}
+                    limit={4}
+                    variant="panel"
+                    darkTheme={isDarkTheme}
+                  />
+                )}
                 {isLoadingPlaces && (
                   <div className="py-8 flex flex-col items-center gap-2 text-xs">
                     <Loader2 className="w-5 h-5 animate-spin text-[#315C3B]" />
@@ -2223,6 +2275,28 @@ export const WorldExplorer: React.FC<WorldExplorerProps> = ({ initialFocus, onAd
         attribution={panoramaPlace?.panoramaAttribution}
         onClose={() => setPanoramaPlace(null)}
       />
+
+      {placeLightboxOpen && selectedPlace?.photoUrl && (
+        <PhotoLightboxModal
+          photos={[
+            {
+              id: `place-${selectedPlace.id}`,
+              title: selectedPlace.name,
+              caption: selectedPlace.description || selectedPlace.name,
+              imageUrl: selectedPlace.photoUrl,
+              thumbUrl: selectedPlace.photoUrl,
+              provider: 'wikimedia',
+              attribution: selectedPlace.photoAttribution || 'Wikimedia Commons',
+              sourceUrl: selectedPlace.photoSourceUrl || selectedPlace.photoUrl,
+              matchedPlace: selectedPlace.name,
+            },
+          ]}
+          activeIndex={0}
+          destinationLabel={selectedPlace.name}
+          onClose={() => setPlaceLightboxOpen(false)}
+          onNavigate={() => {}}
+        />
+      )}
     </section>
   );
 };

@@ -25,6 +25,33 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          const workerSrc = path.resolve(
+            __dirname,
+            'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs'
+          );
+          const workerDest = path.resolve(distDir, 'maplibre-gl-worker.mjs');
+          if (fs.existsSync(distDir) && fs.existsSync(workerSrc)) {
+            fs.copyFileSync(workerSrc, workerDest);
+          }
+        },
+      },
+      {
+        name: 'serve-maplibre-worker',
+        configureServer(server) {
+          const workerSrc = path.resolve(
+            __dirname,
+            'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs'
+          );
+          server.middlewares.use('/maplibre-gl-worker.mjs', (_req, res, next) => {
+            if (!fs.existsSync(workerSrc)) {
+              next();
+              return;
+            }
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache');
+            fs.createReadStream(workerSrc).pipe(res);
+          });
         },
       },
     ],

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  Camera,
   CheckCircle2,
   Download,
   ExternalLink,
@@ -14,6 +15,7 @@ import {
   RotateCcw,
   Sparkles,
   Wallet,
+  X,
 } from 'lucide-react';
 import type {
   BudgetCategoryName,
@@ -22,6 +24,7 @@ import type {
   RegenerableSection,
 } from '../types/travel';
 import { DestinationMap } from './DestinationMap';
+import { DestinationPhotoGallery } from './DestinationPhotoGallery';
 import { WeatherForecastCard } from './WeatherForecastCard';
 
 interface ResultsDashboardProps {
@@ -98,7 +101,7 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
   const [activeSection, setActiveSection] = useState<SectionTab>('overview');
   const [selectedDay, setSelectedDay] = useState<number>(0);
   const [stayImgFailed, setStayImgFailed] = useState(false);
-  const [heritageImgFailed, setHeritageImgFailed] = useState(false);
+  const [attractionPhotoQuery, setAttractionPhotoQuery] = useState<string | null>(null);
 
   const {
     request,
@@ -696,6 +699,13 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
             destinationName={request.city || request.destination}
             lat={(destinationResearch?.destinationCoords || request.destinationCoords)?.lat}
             lng={(destinationResearch?.destinationCoords || request.destinationCoords)?.lng}
+          />
+          <DestinationPhotoGallery
+            destinationName={request.destination}
+            locationContext={[request.city, request.state, request.country].filter(Boolean).join(', ')}
+            attractionHints={destinationResearch?.attractions?.slice(0, 3).map((a) => a.name)}
+            limit={6}
+            variant="section"
           />
           {destinationResearch?.recommendedDestinations &&
             destinationResearch.recommendedDestinations.length > 0 && (
@@ -1620,17 +1630,14 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
         <section className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-5 bg-white border border-[#DFE5DD] rounded-2xl tm-shadow overflow-hidden">
-              <div className="aspect-[4/3] bg-gradient-to-br from-[#3B5E50] to-[#18261E] relative">
-                {!heritageImgFailed && (
-                  <img
-                    src={HERITAGE_THUMB}
-                    alt="Serene traditional cedar temple pavilion overlooking a moss and stone garden"
-                    referrerPolicy="no-referrer"
-                    onError={() => setHeritageImgFailed(true)}
-                    className="w-full h-full object-cover"
-                  />
-                )}
-              </div>
+              <DestinationPhotoGallery
+                destinationName={request.destination}
+                locationContext={[request.city, request.state, request.country].filter(Boolean).join(', ')}
+                attractionHints={destinationResearch?.attractions?.slice(0, 3).map((a) => a.name)}
+                limit={5}
+                variant="spotlight"
+                fallbackImage={HERITAGE_THUMB}
+              />
               <div className="p-5 space-y-2.5">
                 <p className="text-xs text-[#687A70]">
                   {destinationResearch?.sourceLabel || 'Destination Sightseeing'}
@@ -1683,17 +1690,27 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                         <p className="text-sm text-[#44574C] mt-2 leading-relaxed">
                           {spot.description}
                         </p>
-                        {href && (
-                          <a
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-[#1E3F32] hover:underline mt-2"
+                        <div className="flex flex-wrap items-center gap-3 mt-2.5">
+                          <button
+                            type="button"
+                            onClick={() => setAttractionPhotoQuery(spot.name)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EDF2ED] hover:bg-[#E2ECE4] text-xs font-medium text-[#1E3F32] cursor-pointer"
                           >
-                            <span>{spot.sourceTitle || 'Source'}</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
+                            <Camera className="w-3 h-3" />
+                            <span>Real Photos</span>
+                          </button>
+                          {href && (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#1E3F32] hover:underline"
+                            >
+                              <span>{spot.sourceTitle || 'Source'}</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
                       </div>
                     );
                   })
@@ -1711,6 +1728,14 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
                         {spot.category} · Best time: {spot.bestTime}
                       </p>
                       <p className="text-sm text-[#44574C] mt-2 leading-relaxed">{spot.reason}</p>
+                      <button
+                        type="button"
+                        onClick={() => setAttractionPhotoQuery(spot.name)}
+                        className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EDF2ED] hover:bg-[#E2ECE4] text-xs font-medium text-[#1E3F32] cursor-pointer"
+                      >
+                        <Camera className="w-3 h-3" />
+                        <span>Real Photos</span>
+                      </button>
                     </div>
                   ))}
             </div>
@@ -1743,6 +1768,38 @@ export const ResultsDashboard: React.FC<ResultsDashboardProps> = ({
             </div>
           )}
         </section>
+      )}
+      {/* On-demand Attraction Photography Modal */}
+      {attractionPhotoQuery && (
+        <div
+          className="fixed inset-0 z-40 bg-[#0D1712]/65 backdrop-blur-xs flex items-center justify-center p-4 no-print"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Photographs of ${attractionPhotoQuery}`}
+          onClick={() => setAttractionPhotoQuery(null)}
+        >
+          <div
+            className="w-full max-w-4xl max-h-[88vh] overflow-y-auto rounded-2xl relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setAttractionPhotoQuery(null)}
+              className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-[#EDF2ED] hover:bg-[#DCE4D5] text-[#18261E] flex items-center justify-center cursor-pointer"
+              aria-label="Close attraction photos"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <DestinationPhotoGallery
+              destinationName={attractionPhotoQuery}
+              locationContext={request.destination}
+              limit={6}
+              variant="section"
+              title={`Real Photographs · ${attractionPhotoQuery}`}
+              subtitle={`Matched to ${attractionPhotoQuery} (${request.destination}). Click any image to view larger.`}
+            />
+          </div>
+        </div>
       )}
     </div>
   );
